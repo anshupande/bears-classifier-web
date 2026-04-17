@@ -32,14 +32,14 @@
             try {
                 const client = await Client.connect("anshupande/bears-classifier");
                 resultsDiv.innerHTML = "<span class='thinking'>Classifying...</span>";
-                const result = await client.predict("/classify_image", { img: file });
+                const result = await client.predict("/predict", { img: file });
                 const top = result.data[0].confidences[0];
                 resultsDiv.innerHTML = "<strong>" + top.label + "</strong> (" + (top.confidence * 100).toFixed(1) + "% confidence)";
             } catch (err) {
                 resultsDiv.innerHTML = "<span class='thinking'>Waking up model, retrying...</span>";
                 try {
                     const client = await Client.connect("anshupande/bears-classifier");
-                    const result = await client.predict("/classify_image", { img: file });
+                    const result = await client.predict("/predict", { img: file });
                     const top = result.data[0].confidences[0];
                     resultsDiv.innerHTML = "<strong>" + top.label + "</strong> (" + (top.confidence * 100).toFixed(1) + "% confidence)";
                 } catch (err2) {
