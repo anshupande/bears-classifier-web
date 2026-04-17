@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bear Classifier</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 40px auto; text-align: center; }
+        #preview { max-width: 400px; margin: 20px auto; display: none; }
+        #results { font-size: 1.5em; margin-top: 20px; color: #333; }
+        .thinking { color: #999; }
+    </style>
+</head>
+<body>
+    <h2>🐻 Bear Classifier</h2>
+    <p>Upload a photo — grizzly, black bear, or teddy bear?</p>
+    <input type="file" id="photo" accept="image/*">
+    <br>
+    <img id="preview">
+    <div id="results"></div>
+
+    <script type="module">
+        import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
+        const photoInput = document.getElementById("photo");
+        const resultsDiv = document.getElementById("results");
+        const preview = document.getElementById("preview");
+
+        photoInput.addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = "block";
+            resultsDiv.innerHTML = "<span class='thinking'>Connecting to model (may take ~30s if sleeping)...</span>";
+            try {
+                const client = await Client.connect("anshupande/bears-classifier");
+                resultsDiv.innerHTML = "<span class='thinking'>Classifying...</span>";
+                const result = await client.predict("/classify_image", { img: file });
+                const top = result.data[0].confidences[0];
+                resultsDiv.innerHTML = "<strong>" + top.label + "</strong> (" + (top.confidence * 100).toFixed(1) + "% confidence)";
+            } catch (err) {
+                resultsDiv.innerHTML = "<span class='thinking'>Waking up model, retrying...</span>";
+                try {
+                    const client = await Client.connect("anshupande/bears-classifier");
+                    const result = await client.predict("/classify_image", { img: file });
+                    const top = result.data[0].confidences[0];
+                    resultsDiv.innerHTML = "<strong>" + top.label + "</strong> (" + (top.confidence * 100).toFixed(1) + "% confidence)";
+                } catch (err2) {
+                    resultsDiv.innerHTML = "Error: " + err2.message + ". <a href='https://huggingface.co/spaces/anshupande/bears-classifier'>Wake the Space</a> and retry.";
+                }
+            }
+        });
+    </script>
+</body>
+</html>
